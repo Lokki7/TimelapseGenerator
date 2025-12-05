@@ -80,6 +80,8 @@
 		E92237D72EE1E3C600ABBA3D /* TimelapseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92237D52EE1E3C600ABBA3D /* TimelapseService.swift */; };
 		E92237D92EE1E3FC00ABBA3D /* TimelapseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92237D82EE1E3FC00ABBA3D /* TimelapseView.swift */; };
 		E92237DA2EE1E3FC00ABBA3D /* TimelapseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92237D82EE1E3FC00ABBA3D /* TimelapseView.swift */; };
+		E92237DF2EE297F600ABBA3D /* GalleryRangePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92237DE2EE297F600ABBA3D /* GalleryRangePickerView.swift */; };
+		E92237E02EE297F600ABBA3D /* GalleryRangePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92237DE2EE297F600ABBA3D /* GalleryRangePickerView.swift */; };
 		F856462D28D12DC90015D3DF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F856462F28D12DC90015D3DF /* Localizable.strings */; };
 /* End PBXBuildFile section */
 
@@ -147,6 +149,7 @@
 		D1AC819628F69C4500E5B0AE /* OnFirstAppearModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnFirstAppearModifier.swift; sourceTree = "<group>"; };
 		E92237D52EE1E3C600ABBA3D /* TimelapseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelapseService.swift; sourceTree = "<group>"; };
 		E92237D82EE1E3FC00ABBA3D /* TimelapseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelapseView.swift; sourceTree = "<group>"; };
+		E92237DE2EE297F600ABBA3D /* GalleryRangePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryRangePickerView.swift; sourceTree = "<group>"; };
 		F856462E28D12DC90015D3DF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F856463028D12DDD0015D3DF /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F856463128D12DE80015D3DF /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -201,6 +204,7 @@
 		18CADB3628A93B3F007FC2C8 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				E92237DE2EE297F600ABBA3D /* GalleryRangePickerView.swift */,
 				E92237D82EE1E3FC00ABBA3D /* TimelapseView.swift */,
 				18CADB3728A93B4F007FC2C8 /* HomeView.swift */,
 				72B44091299654B5004D1FC5 /* ImagePickerView.swift */,
@@ -505,8 +509,9 @@
 		2FCDE0EA2565722400203445 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1130;
-				LastUpgradeCheck = 1420;
+				LastUpgradeCheck = 2610;
 				ORGANIZATIONNAME = "Adesso Turkey";
 				TargetAttributes = {
 					2FCDE0F12565722400203445 = {
@@ -662,6 +667,7 @@
 				18CADB3528A932FE007FC2C8 /* BoilerPlateSwiftUIApp.swift in Sources */,
 				72B4409829967738004D1FC5 /* UIImagePickerControllerSourceTypeExtension.swift in Sources */,
 				72B440942996688B004D1FC5 /* BigButtonTextModifier.swift in Sources */,
+				E92237E02EE297F600ABBA3D /* GalleryRangePickerView.swift in Sources */,
 				D1AC819728F69C4500E5B0AE /* OnFirstAppearModifier.swift in Sources */,
 				2FCDE1572566AE2700203445 /* UITableViewExtensions.swift in Sources */,
 				2F56AE88256E44A10007D0A2 /* UITableViewCellExtensions.swift in Sources */,
@@ -708,6 +714,7 @@
 				7259FCCA299EAD3300BF8309 /* Logger.swift in Sources */,
 				7259FCCB299EAD3300BF8309 /* BoilerPlateSwiftUIApp.swift in Sources */,
 				7259FCCC299EAD3300BF8309 /* UIImagePickerControllerSourceTypeExtension.swift in Sources */,
+				E92237DF2EE297F600ABBA3D /* GalleryRangePickerView.swift in Sources */,
 				7259FCCD299EAD3300BF8309 /* BigButtonTextModifier.swift in Sources */,
 				7259FCCE299EAD3300BF8309 /* OnFirstAppearModifier.swift in Sources */,
 				7259FCCF299EAD3300BF8309 /* UITableViewExtensions.swift in Sources */,
@@ -788,6 +795,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_TESTING_SEARCH_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -808,6 +816,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -837,7 +846,6 @@
 		2F56AE99256E68000007D0A2 /* Development */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K8J8CUXWK9;
@@ -860,7 +868,6 @@
 		2F56AE9A256E68000007D0A2 /* Development */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K8J8CUXWK9;
@@ -921,6 +928,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_TESTING_SEARCH_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -941,6 +949,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -986,6 +995,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTING_SEARCH_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -999,6 +1009,7 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
@@ -1047,7 +1058,6 @@
 		2FCDE1202565722600203445 /* Production */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K8J8CUXWK9;
@@ -1070,7 +1080,6 @@
 		2FCDE1212565722600203445 /* AppStore */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K8J8CUXWK9;
@@ -1093,7 +1102,6 @@
 		2FCDE1232565722600203445 /* Production */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K8J8CUXWK9;
@@ -1117,7 +1125,6 @@
 		2FCDE1242565722600203445 /* AppStore */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K8J8CUXWK9;

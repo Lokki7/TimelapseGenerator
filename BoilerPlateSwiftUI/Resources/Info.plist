@@ -30,7 +30,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Приложению необходим доступ для сохранения сгенерированных timelapse видео в вашу галерею</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Приложению необходим доступ для выбора фотографий из галереи</string>
+	<string>Приложению необходим доступ для выбора фотографий из галереи и удаления использованных фотографий после создания таймлапса</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -15,7 +15,7 @@ import PhotosUI
 struct TimelapseView: View {
     @State private var allAssetIdentifiers: [String] = [] // Все выбранные идентификаторы
     @State private var totalSelectedCount: Int = 0 // Исходное количество выбранных фотографий
-    @State private var showPhotoPicker = false
+    @State private var showGalleryRangePicker = false
     @State private var videoDuration: Double = 5.0
     @State private var videoDurationText: String = "5.0"
     @State private var selectedResolution: VideoResolution = .p1080
@@ -48,6 +48,8 @@ struct TimelapseView: View {
     @State private var showError = false
     @State private var errorMessage = ""
     @State private var errorTitle = "Ошибка"
+    @State private var showDeleteConfirmation = false
+    @State private var isDeleting = false
     
     private let timelapseService = TimelapseService()
     
@@ -74,11 +76,15 @@ struct TimelapseView: View {
                         Text("Выберите фотографии")
                             .font(.headline)
                         
+                        Text("Выберите первый и последний кадр")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        
                         Button {
-                            showPhotoPicker = true
+                            showGalleryRangePicker = true
                         } label: {
                             HStack {
-                                Image(systemName: "photo.on.rectangle")
+                                Image(systemName: "rectangle.and.arrow.up.right.and.arrow.down.left")
                                 Text(allAssetIdentifiers.isEmpty ? "Выбрать фотографии" : "Выбрано: \(totalSelectedCount)")
                             }
                             .frame(maxWidth: .infinity)
@@ -87,8 +93,8 @@ struct TimelapseView: View {
                             .foregroundColor(.white)
                             .cornerRadius(10)
                         }
-                        .sheet(isPresented: $showPhotoPicker) {
-                            PhotoPickerView(
+                        .sheet(isPresented: $showGalleryRangePicker) {
+                            GalleryRangePickerView(
                                 allAssetIdentifiers: $allAssetIdentifiers,
                                 totalSelectedCount: $totalSelectedCount
                             )
@@ -242,33 +248,56 @@ struct TimelapseView: View {
                                 .cornerRadius(10)
                             }
                             
-                            Button {
-                                saveVideoToLibrary(url: videoURL)
-                            } label: {
-                                HStack {
+                            // Кнопки сохранить и поделиться в один ряд
+                            HStack(spacing: 12) {
+                                Button {
+                                    saveVideoToLibrary(url: videoURL)
+                                } label: {
                                     Image(systemName: "square.and.arrow.down")
-                                    Text("Сохранить в галерею")
+                                        .font(.system(size: 20))
+                                        .frame(maxWidth: .infinity)
+                                        .padding()
+                                        .background(Color.orange)
+                                        .foregroundColor(.white)
+                                        .cornerRadius(10)
                                 }
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.orange)
-                                .foregroundColor(.white)
-                                .cornerRadius(10)
+                                
+                                // Кнопка поделиться (AirDrop/Share Sheet)
+                                if #available(iOS 16.0, *) {
+                                    ShareLink(item: videoURL) {
+                                        Image(systemName: "square.and.arrow.up")
+                                            .font(.system(size: 20))
+                                            .frame(maxWidth: .infinity)
+                                            .padding()
+                                            .background(Color.blue)
+                                            .foregroundColor(.white)
+                                            .cornerRadius(10)
+                                    }
+                                }
                             }
                             
-                            // Новая кнопка: поделиться (AirDrop/Share Sheet)
-                            if #available(iOS 16.0, *) {
-                                ShareLink(item: videoURL) {
+                            // Кнопка удаления фотографий
+                            if !allAssetIdentifiers.isEmpty {
+                                Button {
+                                    showDeleteConfirmation = true
+                                } label: {
                                     HStack {
-                                        Image(systemName: "square.and.arrow.up")
-                                        Text("Поделиться (AirDrop)")
+                                        if isDeleting {
+                                            ProgressView()
+                                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                                .scaleEffect(0.8)
+                                        } else {
+                                            Image(systemName: "trash")
+                                        }
+                                        Text(isDeleting ? "Удаление..." : "Удалить все выбранные фотографии")
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding()
-                                    .background(Color.blue)
+                                    .background(Color.red)
                                     .foregroundColor(.white)
                                     .cornerRadius(10)
                                 }
+                                .disabled(isDeleting)
                             }
                         }
                         .padding()
@@ -280,13 +309,26 @@ struct TimelapseView: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showVideoPlayer) {
                 if let videoURL = generatedVideoURL {
-                    VideoPlayerView(videoURL: videoURL)
+                    VideoPlayerViewWithActions(
+                        videoURL: videoURL,
+                        onSave: { url in
+                            saveVideoToLibrary(url: url)
+                        }
+                    )
                 }
             }
             .alert(errorTitle, isPresented: $showError) {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(errorMessage)
+            }
+            .alert("Удалить фотографии?", isPresented: $showDeleteConfirmation) {
+                Button("Отмена", role: .cancel) { }
+                Button("Удалить", role: .destructive) {
+                    deleteSelectedPhotos()
+                }
+            } message: {
+                Text("Вы уверены, что хотите удалить все \(totalSelectedCount) выбранных фотографий из галереи? Это действие нельзя отменить.")
             }
         }
     }
@@ -418,6 +460,74 @@ struct TimelapseView: View {
         }
     }
     
+    private func deleteSelectedPhotos() {
+        guard !allAssetIdentifiers.isEmpty else {
+            return
+        }
+        
+        isDeleting = true
+        addLog("Начало удаления \(allAssetIdentifiers.count) фотографий из галереи", level: .info)
+        
+        // Проверяем разрешение на удаление
+        PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async {
+                    self.isDeleting = false
+                    self.errorMessage = "Нет доступа к галерее для удаления. Разрешите доступ в настройках."
+                    self.errorTitle = "Ошибка доступа"
+                    self.showError = true
+                    self.addLog("Отказано в доступе к галерее для удаления", level: .error)
+                }
+                return
+            }
+            
+            // Получаем PHAsset по идентификаторам
+            let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: self.allAssetIdentifiers, options: nil)
+            
+            guard fetchResult.count > 0 else {
+                DispatchQueue.main.async {
+                    self.isDeleting = false
+                    self.errorMessage = "Не удалось найти фотографии для удаления"
+                    self.errorTitle = "Ошибка"
+                    self.showError = true
+                    self.addLog("Не найдено фотографий для удаления", level: .error)
+                }
+                return
+            }
+            
+            // Удаляем фотографии
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.deleteAssets(fetchResult)
+            }) { success, error in
+                DispatchQueue.main.async {
+                    self.isDeleting = false
+                    
+                    if success {
+                        // Очищаем выбранные фотографии
+                        self.allAssetIdentifiers = []
+                        self.totalSelectedCount = 0
+                        self.generatedVideoURL = nil // Очищаем сгенерированное видео, так как исходники удалены
+                        
+                        self.errorMessage = "Успешно удалено \(fetchResult.count) фотографий"
+                        self.errorTitle = "Готово"
+                        self.showError = true
+                        self.addLog("Успешно удалено \(fetchResult.count) фотографий", level: .success)
+                    } else if let error = error {
+                        self.errorMessage = "Ошибка при удалении: \(error.localizedDescription)"
+                        self.errorTitle = "Ошибка"
+                        self.showError = true
+                        self.addLog("Ошибка при удалении фотографий: \(error.localizedDescription)", level: .error)
+                    } else {
+                        self.errorMessage = "Неизвестная ошибка при удалении"
+                        self.errorTitle = "Ошибка"
+                        self.showError = true
+                        self.addLog("Неизвестная ошибка при удалении фотографий", level: .error)
+                    }
+                }
+            }
+        }
+    }
+    
     private func addLog(_ message: String, level: LogLevel = .info) {
         // Выводим в консоль Xcode
         let levelPrefix: String
@@ -490,15 +600,126 @@ struct PhotoPickerView: UIViewControllerRepresentable {
 struct VideoPlayerView: UIViewControllerRepresentable {
     let videoURL: URL
     
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+    
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let player = AVPlayer(url: videoURL)
         let controller = AVPlayerViewController()
         controller.player = player
+        
+        // Сохраняем ссылку на player в координаторе
+        context.coordinator.player = player
+        
+        // Настраиваем зацикливание
+        NotificationCenter.default.addObserver(
+            context.coordinator,
+            selector: #selector(Coordinator.playerDidFinishPlaying),
+            name: .AVPlayerItemDidPlayToEndTime,
+            object: player.currentItem
+        )
+        
+        // Включаем автоплей после небольшой задержки, чтобы дать время загрузиться
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            player.play()
+        }
+        
         return controller
     }
     
     func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-        // No updates needed
+        // Если плеер не играет и видео загружено, запускаем автоплей
+        if let player = uiViewController.player,
+           player.timeControlStatus != .playing,
+           player.currentItem?.status == .readyToPlay {
+            player.play()
+        }
+    }
+    
+    static func dismantleUIViewController(_ uiViewController: AVPlayerViewController, coordinator: Coordinator) {
+        // Останавливаем воспроизведение при закрытии
+        uiViewController.player?.pause()
+        // Удаляем наблюдателя
+        NotificationCenter.default.removeObserver(coordinator)
+        coordinator.player = nil
+    }
+    
+    class Coordinator: NSObject {
+        var player: AVPlayer?
+        
+        @objc func playerDidFinishPlaying(notification: Notification) {
+            guard let player = player else { return }
+            // Перематываем на начало и воспроизводим снова
+            player.seek(to: .zero) { _ in
+                player.play()
+            }
+        }
+    }
+}
+
+// MARK: - Video Player View with Actions
+
+struct VideoPlayerViewWithActions: View {
+    let videoURL: URL
+    let onSave: (URL) -> Void
+    
+    @Environment(\.dismiss) var dismiss
+    @State private var showSaveSuccess = false
+    @State private var showSaveError = false
+    @State private var errorMessage = ""
+    
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 0) {
+                // Видео плеер
+                VideoPlayerView(videoURL: videoURL)
+                    .frame(maxHeight: .infinity)
+                
+                // Кнопки действий
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        Button {
+                            onSave(videoURL)
+                        } label: {
+                            Image(systemName: "square.and.arrow.down")
+                                .font(.system(size: 20))
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.orange)
+                                .foregroundColor(.white)
+                                .cornerRadius(10)
+                        }
+                        
+                        // Кнопка поделиться
+                        if #available(iOS 16.0, *) {
+                            ShareLink(item: videoURL) {
+                                Image(systemName: "square.and.arrow.up")
+                                    .font(.system(size: 20))
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(Color.blue)
+                                    .foregroundColor(.white)
+                                    .cornerRadius(10)
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 12)
+                }
+                .padding(.bottom)
+                .background(Color(.systemBackground))
+            }
+            .navigationTitle("Предпросмотр")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Готово") {
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }
 

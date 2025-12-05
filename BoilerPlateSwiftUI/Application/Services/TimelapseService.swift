@@ -27,23 +27,20 @@ class TimelapseService {
             return []
         }
         
-        // Реверсируем массив, чтобы брать файлы в обратном порядке
-        let reversedIdentifiers = identifiers.reversed()
-        
         let requiredFrames = Int(duration * Double(frameRate))
         
-        if reversedIdentifiers.count <= requiredFrames {
+        if identifiers.count <= requiredFrames {
             // Если идентификаторов меньше или равно нужному количеству - используем все
-            return Array(reversedIdentifiers)
+            return identifiers
         }
         
-        // Равномерно выбираем нужное количество из реверсированного массива
-        let step = Double(reversedIdentifiers.count) / Double(requiredFrames)
+        // Равномерно выбираем нужное количество из массива
+        let step = Double(identifiers.count) / Double(requiredFrames)
         var selected: [String] = []
         for i in 0..<requiredFrames {
             let index = Int(Double(i) * step)
-            if index < reversedIdentifiers.count {
-                selected.append(Array(reversedIdentifiers)[index])
+            if index < identifiers.count {
+                selected.append(identifiers[index])
             }
         }
         
