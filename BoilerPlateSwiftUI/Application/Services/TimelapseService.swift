@@ -20,9 +20,9 @@ class TimelapseService {
     /// - Parameters:
     ///   - identifiers: Массив всех идентификаторов
     ///   - duration: Длительность видео в секундах
-    ///   - frameRate: Частота кадров (по умолчанию 30)
+    ///   - frameRate: Частота кадров (по умолчанию 60)
     /// - Returns: Массив выбранных идентификаторов
-    func selectRequiredFrames(from identifiers: [String], duration: TimeInterval, frameRate: Int = 30) -> [String] {
+    func selectRequiredFrames(from identifiers: [String], duration: TimeInterval, frameRate: Int = 60) -> [String] {
         guard !identifiers.isEmpty else {
             return []
         }
@@ -34,15 +34,12 @@ class TimelapseService {
             return identifiers
         }
         
-        // Равномерно выбираем нужное количество из массива
-        let step = Double(identifiers.count) / Double(requiredFrames)
-        var selected: [String] = []
-        for i in 0..<requiredFrames {
-            let index = Int(Double(i) * step)
-            if index < identifiers.count {
-                selected.append(identifiers[index])
-            }
+        // Равномерно выбираем кадры так, чтобы первый и последний всегда попадали в видео
+        guard requiredFrames >= 2 else {
+            return [identifiers[0], identifiers[identifiers.count - 1]]
         }
+        let step = Double(identifiers.count - 1) / Double(requiredFrames - 1)
+        let selected = (0..<requiredFrames).map { identifiers[Int((Double($0) * step).rounded())] }
         
         return selected
     }
@@ -202,6 +199,8 @@ class TimelapseService {
             
             // Завершаем запись
             writerInput.markAsFinished()
+            // Без этого последний кадр получает нулевую длительность и в видео не виден
+            writer.endSession(atSourceTime: CMTime(seconds: duration, preferredTimescale: CMTimeScale(NSEC_PER_SEC)))
             writer.finishWriting { [weak self] in
                 DispatchQueue.main.async {
                     if writer.status == .completed {

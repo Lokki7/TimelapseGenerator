@@ -103,6 +103,15 @@ struct TimelapseView: View {
                     .padding()
                     .background(Color(.systemGray6))
                     .cornerRadius(12)
+
+                    // Этап 2 (настройки и генерация) показываем только после выбора кадров
+                    if allAssetIdentifiers.isEmpty {
+                        Text("Сначала выберите диапазон кадров — после этого появятся настройки и кнопка генерации.")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal)
+                    } else {
                     
                     // Настройка длительности
                     VStack(alignment: .leading, spacing: 12) {
@@ -303,6 +312,7 @@ struct TimelapseView: View {
                         .padding()
                     }
                     }
+                    }
                 }
                 
             }
@@ -355,7 +365,7 @@ struct TimelapseView: View {
         let selectedIdentifiers = timelapseService.selectRequiredFrames(
             from: allAssetIdentifiers,
             duration: videoDuration,
-            frameRate: 30
+            frameRate: 60
         )
         
         addLog("Выбрано \(selectedIdentifiers.count) кадров из \(allAssetIdentifiers.count) для видео длительностью \(videoDuration) сек", level: .info)
